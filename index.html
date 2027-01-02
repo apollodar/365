@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>365 Days With You 💗</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:search" content="A romantic 2027 New Year's web app for a partner: a cozy pastel-pink 'coquette' site with a hero welcome, a tap-through 365-reasons-I-love-you card, a flip-card grid of little things I love about you, a 2027 'us against the world' bucket list checklist, a scrollable love letter, and a tap-to-open gift box finale with confetti. Navigated by a bottom tab bar, built for iPhone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600;1,700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#fff6f9;--bg2:#ffd7e6;--ink:#5b2140;--soft:#8a4a68;--card:rgba(255,255,255,.82);
+  --accent:#ff4f81;--accent2:#ff8fb3;--gold:#f0b860;--line:rgba(255,79,129,.18);
+  color-scheme:light;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg1:#2a1420;--bg2:#4a1f37;--ink:#ffe3ee;--soft:#e3a9c2;--card:rgba(45,18,32,.78);--line:rgba(255,143,179,.18)
+}}
+:root[data-theme="dark"]{--bg1:#2a1420;--bg2:#4a1f37;--ink:#ffe3ee;--soft:#e3a9c2;--card:rgba(45,18,32,.78);--line:rgba(255,143,179,.18)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:Quicksand,sans-serif;color:var(--ink);
+  background:radial-gradient(120% 90% at 50% 0%,var(--bg2),var(--bg1));
+  min-height:100dvh;overflow-x:hidden;
+}
+h1,h2,.serif{font-family:"Playfair Display",serif;font-style:italic}
+.bgfx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.fly{position:absolute;bottom:-40px;opacity:.5;animation:float linear infinite}
+@keyframes float{to{transform:translateY(-115vh) rotate(25deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.fly{animation:none;display:none}}
+
+.app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:0 18px calc(96px + env(safe-area-inset-bottom,0px))}
+section{display:none;padding-top:calc(28px + env(safe-area-inset-top,0px));animation:rise .5s cubic-bezier(.2,.8,.2,1)}
+section.active{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.eyebrow{display:block;text-align:center;color:var(--accent);font-weight:600;letter-spacing:.02em;margin-bottom:6px}
+h1.title{font-size:2.3rem;text-align:center;margin:0 0 4px;line-height:1.15}
+p.sub{text-align:center;color:var(--soft);margin:0 0 22px;font-size:1.05rem}
+
+/* HOME */
+.hero-heart{text-align:center;font-size:4rem;margin:8px 0 14px;animation:beat 2.6s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.banner{background:linear-gradient(135deg,var(--accent),var(--gold));color:#fff;border-radius:20px;padding:18px 20px;text-align:center;font-family:"Playfair Display",serif;font-style:italic;font-size:1.25rem;box-shadow:0 14px 30px rgba(255,79,129,.28);margin-bottom:18px}
+.pillrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:.92rem;font-weight:600;color:var(--soft)}
+.home-note{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;font-size:1rem;line-height:1.55;text-align:center}
+
+/* COUNTER CARD (365 reasons) */
+.counter{text-align:center;color:var(--soft);font-weight:600;margin-bottom:10px}
+.reason-card{background:var(--card);border:1px solid var(--line);border-radius:22px;min-height:190px;display:flex;align-items:center;justify-content:center;text-align:center;padding:28px 22px;font-family:"Playfair Display",serif;font-style:italic;font-size:1.3rem;line-height:1.45;box-shadow:0 16px 34px rgba(180,40,90,.14);transition:transform .35s,opacity .35s}
+.reason-card.sw{transform:scale(.96);opacity:0}
+.navrow{display:flex;gap:12px;margin-top:16px}
+.btn{flex:1;border:0;border-radius:999px;padding:13px 10px;font:inherit;font-weight:700;font-size:.98rem;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 10px 22px rgba(255,79,129,.3)}
+.btn.ghost{background:var(--card);color:var(--accent);border:1.5px solid var(--accent)}
+.small-note{text-align:center;color:var(--soft);font-size:.88rem;margin-top:14px}
+
+/* LITTLE THINGS */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}
+.flip{perspective:1200px;aspect-ratio:1/1.08}
+.flip-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1);cursor:pointer}
+.flip.done .flip-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;text-align:center}
+.face.front{background:var(--card);border:1.5px solid var(--line);box-shadow:0 10px 22px rgba(180,40,90,.12)}
+.face.front .ic{font-size:2.1rem;margin-bottom:8px}
+.face.front .lbl{font-weight:700;font-size:.92rem;color:var(--soft)}
+.face.back{background:linear-gradient(160deg,var(--accent),#ff7aa0);color:#fff;transform:rotateY(180deg);font-size:.9rem;line-height:1.4;font-weight:600}
+.flip.done .flip-in{animation:none}
+.sparkle{position:absolute;top:6px;right:8px;font-size:.8rem;opacity:.85}
+
+/* BUCKET LIST */
+.list-item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px;cursor:pointer}
+.chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--accent);flex:none;display:flex;align-items:center;justify-content:center;font-size:.9rem;transition:all .3s}
+.list-item.on .chk{background:var(--accent);color:#fff;transform:scale(1.08)}
+.list-item span.txt{font-weight:600;font-size:.98rem;transition:opacity .3s}
+.list-item.on span.txt{opacity:.55;text-decoration:line-through}
+
+/* LETTER */
+.letter-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px 22px;box-shadow:0 18px 36px rgba(180,40,90,.16)}
+.letter-card p{font-family:"Playfair Display",serif;font-style:italic;font-size:1.12rem;line-height:1.6;margin:0 0 1em}
+.sign{text-align:right;color:var(--accent);font-weight:700;margin-top:10px}
+
+/* GIFT BOX */
+.giftwrap{display:flex;flex-direction:column;align-items:center;margin-top:18px}
+.box{font-size:7rem;cursor:pointer;transition:transform .25s;filter:drop-shadow(0 14px 18px rgba(180,40,90,.25))}
+.box:active{transform:scale(.92)}
+.box.opened{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25) rotate(-6deg)}100%{transform:scale(1.05)}}
+.reveal{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px 20px;text-align:center;opacity:0;transform:translateY(16px);transition:all .6s cubic-bezier(.2,.8,.2,1)}
+.reveal.show{opacity:1;transform:none}
+.reveal .big{font-family:"Playfair Display",serif;font-style:italic;font-size:1.5rem;color:var(--accent);line-height:1.4}
+.confetti{position:absolute;font-size:1.3rem;animation:confetti 1.6s ease-out forwards}
+@keyframes confetti{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-220px) translateX(var(--dx)) scale(.4);opacity:0}}
+
+/* NAV */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:2;background:var(--card);backdrop-filter:blur(14px);border-top:1px solid var(--line);
+  padding:10px 6px calc(10px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-around}
+nav button{background:none;border:0;font:inherit;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.65rem;font-weight:700;padding:4px 2px;flex:1}
+nav button .i{font-size:1.3rem;transition:transform .25s}
+nav button.active{color:var(--accent)}
+nav button.active .i{transform:translateY(-3px) scale(1.12)}
+</style>
+</head>
+<body>
+<div class="bgfx" id="bgfx"></div>
+<div class="app">
+
+<section id="home" class="active">
+  <span class="eyebrow">New Year's Eve → 2027</span>
+  <h1 class="title">365 Days With You 💗</h1>
+  <p class="sub">For Olivia — every day of our year, counted and kept</p>
+  <div class="hero-heart">💖</div>
+  <div class="banner">2027: Us Against The World 🎀</div>
+  <div class="pillrow">
+    <div class="pill">🎀 Not a maybe</div>
+    <div class="pill">💌 The one</div>
+    <div class="pill">📅 Since 03.12.23</div>
+    <div class="pill">🌍 Long distance</div>
+  </div>
+  <div class="home-note">I'm not a maybe, I'm the one — and 2027 is the year we prove it, Olivia, you and me against the whole world, one day at a time. It's been us since December 3rd, 2023, and we haven't even met in person yet — but nothing about this has ever felt uncertain. This little world is just for you: reasons, little things, our list, a letter, and one last surprise. Tap below to start. 🎀</div>
+</section>
+
+<section id="reasons">
+  <h1 class="title">365 Reasons I Love You</h1>
+  <p class="sub">Reason <span id="rnum">1</span> of 365 — one for every day of our year</p>
+  <div class="reason-card" id="rcard"></div>
+  <div class="navrow">
+    <button class="btn ghost" id="rprev">← back</button>
+    <button class="btn" id="rnext">next reason →</button>
+  </div>
+  <p class="small-note">All 365 — one for every single day of 2027, Olivia. 💗</p>
+</section>
+
+<section id="little">
+  <h1 class="title">Little Things I Love<br>About You 💌</h1>
+  <p class="sub">Tap a card to open it</p>
+  <div class="grid" id="lgrid"></div>
+</section>
+
+<section id="bucket">
+  <h1 class="title">Our 2027 Bucket List</h1>
+  <p class="sub">Us against the world — one tick at a time 🎀</p>
+  <div id="blist"></div>
+</section>
+
+<section id="letter">
+  <h1 class="title">A Letter, Just For You</h1>
+  <div class="letter-card" id="lettercard"></div>
+</section>
+
+<section id="gift">
+  <h1 class="title">One Last Thing…</h1>
+  <p class="sub">Tap the box 🎁</p>
+  <div class="giftwrap">
+    <div class="box" id="box">🎁</div>
+    <div class="reveal" id="reveal"></div>
+  </div>
+</section>
+
+</div>
+
+<nav id="nav"></nav>
+
+<script>
+const REASONS=[
+"Because you make every ordinary Tuesday feel like it's worth writing a reason down for.",
+"The way you say my name like it's your favourite word.",
+"You remember the little things I mention once and never bring up again.",
+"Your laugh — loud, unfiltered, completely yours — is my favourite sound in the world.",
+"You make me want to be better, not because you ask, but because of how you see me.",
+"The way I already know you'd reach for my hand without thinking, the very first time we meet.",
+"You fight for us like it's the easiest decision you've ever made.",
+"Good morning texts that cross time zones just to reach me first.",
+"You make home feel like a place, not just an address.",
+"The way you say 'we' instead of 'I'.",
+"You choose me, on the hard days and the easy ones.",
+"Your stubborn streak, because it means you never give up on things that matter — including us.",
+"The way you stay up late just to text me goodnight, even half asleep.",
+"You make my worst days lighter just by existing in them.",
+"You're so beautiful it genuinely distracts me mid-thought, and so cute it should honestly be illegal.",
+"The way you believe in my dreams louder than I do sometimes.",
+"You never let me go to bed actually angry.",
+"Your ridiculous sense of humour that only I seem to fully appreciate.",
+"The way you say 'us against the world' and actually mean it.",
+"You make ordinary plans feel like adventures.",
+"The comfort of knowing you're mine and I'm yours, simple as that.",
+"You show up — every time, no excuses.",
+"The way your whole face changes when you're genuinely happy.",
+"You make 2027 feel like it's already ours.",
+"I'm not a maybe with you. I never have been.",
+"The way you make ordinary days feel like something I want to tell you about immediately.",
+"How safe and calm I feel the second I hear your voice.",
+"Your laugh when something catches you completely off guard.",
+"The patience you have even on the days everything goes wrong.",
+"How you remember tiny details I mention once in passing.",
+"The way a simple notification with your name completely changes my mood.",
+"Your kindness toward strangers, friends, and animals.",
+"How you turn bad moods around without forcing toxic positivity.",
+"The comfort of your voice when I'm half-asleep.",
+"How proud I am to call you mine.",
+"How effortlessly you turn quiet evenings into my favorite memories.",
+"The way your voice lights up when you talk about something you love.",
+"Your honesty, even when the truth isn't the easiest thing to say.",
+"How you always know when to give advice and when to just listen.",
+"The way I still reach for my phone just hoping to see your name.",
+"Your terrible puns that I secretly find hilarious.",
+"How hard you work toward the things that matter to you.",
+"The way you make me feel completely seen, flaws and all.",
+"How you already know my go-to coffee order and comfort snacks.",
+"Loving you makes every day feel like something worth celebrating.",
+"Your ability to stay grounded when everything around us feels chaotic.",
+"The way you celebrate my small wins like they're huge victories.",
+"How safe it feels to be completely vulnerable with you.",
+"Your curiosity about the world and the way you notice little details.",
+"The comfort of just being on a call with you in complete silence.",
+"How you make anywhere feel a little bit like home just by talking to me.",
+"Your loyalty to the people you care about.",
+"The way you still give me butterflies out of nowhere.",
+"How thoughtful you are with every little gesture you make.",
+"Your stubbornness when you know you're fighting for what's right.",
+"The sound of you humming or singing when you're in a good mood.",
+"How you always check if I got home safe.",
+"The way you challenge me to be a better version of myself.",
+"Your generosity with your time, energy, and heart.",
+"How quickly you forgive and move forward instead of holding grudges.",
+"The sleepy way you talk when you're fighting to stay awake.",
+"Your instinct to protect the people you love.",
+"How easy it is to be my weirdest self around you.",
+"The way you always tell me what you're eating like we're sharing a table.",
+"Your passion for the things you care deeply about.",
+"How you make even Monday mornings feel a little easier.",
+"The way I can practically hear you smirking right before you say something sarcastic.",
+"How deeply you listen when I'm rambling about my day.",
+"Your willingness to admit when you're wrong and grow from it.",
+"The way you make ordinary weekends feel special.",
+"How genuinely happy you are for other people's success.",
+"The peace I feel knowing I get to do life with you.",
+"Your creative brain and the unexpected ideas you come up with.",
+"How you always know how to make me laugh when I'm stressed.",
+"The way your texts feel like a warm hug at the end of a long day.",
+"Your resilience when life throws curveballs.",
+"How you respect my space while still being my safe harbor.",
+"The inside jokes that only make sense to the two of us.",
+"How you bring out the softest parts of me.",
+"Your consistency—I never have to guess where I stand with you.",
+"The way you check in a little extra when you know I've had a long day.",
+"How you make future plans sound exciting instead of overwhelming.",
+"Your quiet strength that you don't even realize you have.",
+"The fact that you are my first thought when something good happens.",
+"How lucky I feel just to be in the same chapter of life as you.",
+"The way you ramble when you're really focused on explaining something.",
+"How you always let me pick the movie or show even when you don't love the genre.",
+"Your voice when you're genuinely excited to tell me a story.",
+"The way you make me feel like I'm enough just as I am.",
+"How you never let me go to sleep feeling upset or alone.",
+"Your random late-night thoughts that lead to our best conversations.",
+"The way you always have my back, even when I'm not around.",
+"How naturally you fit into my life and my heart.",
+"Your sense of humor when things don't go according to plan.",
+"The groggy, sweet sound of your first text or voice note of the morning.",
+"How you make me feel braver just by believing in me.",
+"Your thoughtfulness in checking in on the people you love.",
+"The way you tell me about your little happy moments without holding back.",
+"How you notice when my energy shifts just from the way I type.",
+"Your drive to keep learning and improving.",
+"The comfort of knowing I can tell you anything without fear.",
+"How you turn mundane errands into funny stories for me later.",
+"Your fairness when we have a disagreement.",
+"The way you say my name.",
+"How you make even rainy days feel cozy and warm.",
+"Your patience when explaining something you're good at.",
+"The way you remind me not to forget the little things I need to do.",
+"How you never make me feel foolish for asking a question.",
+"Your love for good food and telling me all about what you made or ordered.",
+"The way you stay on the line with me when I'm nervous about something.",
+"How you remember my friends' and family's names and stories.",
+"Your ability to find the silver lining without dismissing my feelings.",
+"The pure warmth I hear in your voice when you're smiling.",
+"How effortlessly you make me feel wanted.",
+"Your reliability—when you say you'll call or text, you do.",
+"The way you tease me just enough to make me laugh.",
+"How safe it feels to fall asleep knowing you're just a message away.",
+"Your appreciation for small, everyday moments.",
+"The way you always make time for me no matter how busy you are.",
+"How you listen to my favorite songs just because I like them.",
+"Your empathy for people who are going through a hard time.",
+"The way you settle in at night ready to talk for hours.",
+"How you make me want to be the best partner I can be.",
+"Your gentle reassurance when I'm feeling anxious.",
+"The way you send me things that reminded you of me during the day.",
+"How you never keep score in our relationship.",
+"Your contagious enthusiasm when planning things we'll do together.",
+"The way you defend the things and people you love.",
+"How you make even boring chores fun just by keeping me company.",
+"Your self-awareness and emotional intelligence.",
+"The way you light up every conversation just by being yourself.",
+"How you always know how to make me feel prioritized.",
+"Your patience when I'm indecisive about what to eat.",
+"The way you look out for me when I'm tired.",
+"How deeply you care about doing the right thing.",
+"Your quirky habits and typing quirks that have become my favorite things about you.",
+"The way you express love so genuinely you can feel it through every single message.",
+"How you make me feel like we're a real team.",
+"Your ability to laugh at yourself.",
+"The way you ask 'did you eat yet?' as your love language.",
+"How you give me the freedom to be completely myself.",
+"Your calm presence during stressful deadlines or tough weeks.",
+"The way you always encourage me to rest when I'm pushing too hard.",
+"How you make my worst days feel manageable.",
+"Your taste in music and the playlists we share.",
+"The way you remember anniversaries, dates, and milestones.",
+"How you stay humble even when you do something amazing.",
+"Your warmth that radiates to everyone around you.",
+"The way you take forever picking something to watch and still choose the best one.",
+"How you never take our time together for granted.",
+"Your willingness to try new things or listen to new music just because I want to.",
+"The way you make me laugh at the exact moment I need to be serious.",
+"How you remind me to breathe when I'm overthinking.",
+"Your integrity when nobody is watching.",
+"The way you wish me sweet dreams like it's a sacred ritual.",
+"How you turn ordinary texts into the highlight of my afternoon.",
+"Your respect for my dreams and ambitions.",
+"The way you take pride in taking care of your space and your life.",
+"How you always find a way to make me smile just from reading your words.",
+"Your courage to start over or try again when things get hard.",
+"The way you never let me feel alone even on my quietest days.",
+"How you make me feel like the luckiest person alive.",
+"Your unfiltered honesty when I ask for your opinion.",
+"The way you get excited over little surprises.",
+"How you never make me feel like I'm too much.",
+"Your soothing energy when the world feels too loud.",
+"The way you replay funny moments and laugh all over again.",
+"How you treat my bad days like something we face together.",
+"Your thoughtfulness in leaving little notes or voice memos for me to wake up to.",
+"The way you pause what you're doing to give me your full attention.",
+"How you make love feel steady, safe, and exciting all at once.",
+"Your open-mindedness to hearing different perspectives.",
+"The way you always want the best for me before yourself.",
+"How you remember the names of my favorite shows and characters.",
+"Your quiet kindness that doesn't need applause.",
+"The way you feel like the missing piece I didn't even know I was looking for.",
+"How you help me see the good in myself when I forget it.",
+"Your playful competitiveness during games we play together.",
+"The way you say 'we' when talking about the future.",
+"How you always remind me to grab a jacket or umbrella when the weather turns.",
+"Your genuine interest in the hobbies that make me happy.",
+"The way you apologize sincerely when you mess up.",
+"How you make waiting in line or stuck in traffic bearable just by texting me.",
+"Your knack for finding the best memes, songs, and videos.",
+"The way you stay up with me when I can't sleep.",
+"How you appreciate my efforts, even the small ones.",
+"Your graceful way of handling awkward situations.",
+"The peaceful tone of your voice when you're truly relaxed and happy.",
+"How you inspire me to be kinder to myself.",
+"Your loyalty that never wavers when things get tough.",
+"The way you make every season feel better because you're in it.",
+"How you make me smile the second your notification pops up.",
+"Your patience when I'm running five minutes late to reply.",
+"The way you turn simple voice calls into memories I'll keep forever.",
+"How you validate my feelings instead of brushing them off.",
+"The sheer joy in your voice when you see or hear something cute.",
+"The way you always remind me how much I'm loved.",
+"How you make me feel grounded and free at the same time.",
+"Your creativity in solving everyday problems.",
+"The way you listen to my rants without judging me.",
+"How you stay true to who you are no matter who you're around.",
+"Your comforting texts that arrive at the exact moment I need them.",
+"The way you celebrate who I am right now, not just who I'll become.",
+"How you handle stress with so much grace.",
+"Your goofy side that only comes out when you're truly comfortable.",
+"The way you always check in to make sure I'm doing okay.",
+"How you make me feel heard in every conversation.",
+"Your warmth that makes even cold mornings feel bright.",
+"The way you laugh so hard you lose your breath.",
+"How you respect my boundaries without hesitation.",
+"Your ability to turn a boring Tuesday into a good story.",
+"The sincerity in every word when you're being serious or sweet.",
+"How you always know what comfort food or show I need when I'm sad.",
+"Your determination to build a life we're both proud of.",
+"The way you look after yourself and inspire me to do the same.",
+"How you never let small annoyances ruin our whole day.",
+"Your kindness when I'm being hard on myself.",
+"The way you remember what made me smile last week.",
+"How you make home feel like a person instead of a place.",
+"Your willingness to compromise so we both win.",
+"The way my heart still leaps every time we finally talk after a busy day.",
+"How you find beauty in things other people walk right past.",
+"Your steady heart that I trust completely.",
+"The way you laugh at my jokes even when they're barely funny.",
+"How you make every milestone sweeter by sharing it with me.",
+"Your honesty about your own feelings and needs.",
+"The way you never make me doubt your loyalty.",
+"How you bring warmth into every conversation we have.",
+"Your habit of planning fun little things for us to do together just because.",
+"The sweet sigh of relief in your voice when we finally catch up.",
+"How you teach me new things without making me feel small.",
+"Your gentle reminders to drink water or take a break.",
+"The way you make even boring days feel lighter just by being there.",
+"How you never use my vulnerabilities against me.",
+"Your excitement when we finally get to talk after a long day.",
+"The way you hold space for my silence when I don't have the words.",
+"How you effortlessly balance being my girlfriend and my best friend.",
+"Your thoughtful questions that make me think.",
+"The way you keep your promises, big and small.",
+"How you make me feel safe enough to dream bigger.",
+"The way you sound so cozy and effortless even when you've just been lounging around.",
+"The way you even check the weather where I am.",
+"How you never let busy weeks weaken what we have.",
+"Your kindness toward my younger self and the things I've been through.",
+"The way you brighten my morning with a simple 'good morning.'",
+"How you stay patient when Wi-Fi or technology tests your nerves.",
+"Your appreciation for genuine, deep conversations.",
+"The way you can say 'I love you' in a hundred different ways without even typing the words.",
+"How you always know how to cheer me up in under five minutes.",
+"Your bravery in loving wholeheartedly.",
+"The way you support my goals like they're your own.",
+"How you remember the little things I hate so I never have to deal with them.",
+"Your easygoing nature when plans change at the last minute.",
+"The soft 'I love you' right before you hang up or say goodnight.",
+"How you make me feel cherished on ordinary days, not just holidays.",
+"Your quiet confidence that never needs to put anyone else down.",
+"The way you share your thoughts, time, and heart without hesitation.",
+"How you make hours of talking feel like five minutes.",
+"Your thoughtfulness in asking how my family is doing.",
+"The way you get lost in a book, show, or hobby you love.",
+"How you forgive my cranky, tired moments.",
+"Your sharp wit that keeps me on my toes.",
+"The way you always make sure I'm okay before you worry about yourself.",
+"How you turn awkward beginnings into our favorite memories.",
+"Your unwavering belief in us.",
+"The way you give me your full attention when I'm talking about my passions.",
+"How you handle disagreements with respect instead of anger.",
+"Your love for cozy nights talking just as much as big adventures.",
+"The way you make me feel understood without having to overexplain.",
+"How you leave a little piece of happiness everywhere you go.",
+"Your patience when I'm telling a story with ten unnecessary detours.",
+"The way you always meet me halfway.",
+"How you celebrate my quirks instead of trying to change them.",
+"Your sincerity—nothing about your love feels fake or forced.",
+"The way you say 'drive safe' or 'text me when you get in.'",
+"How you make me feel like I'm your favorite person to talk to.",
+"Your ability to turn tension into laughter.",
+"The way you hold onto the little traditions we've built together.",
+"How you always pay attention to the small details I share about myself.",
+"Your strength when supporting me through tough days.",
+"How genuinely happy you get when you're having your favorite meal.",
+"How you make me feel protected without being overbearing.",
+"Your generosity in giving people the benefit of the doubt.",
+"The way you remember my stress points and help lighten the load.",
+"How you still make my heart skip a beat every single day.",
+"Your calm voice that anchors me when I'm spiraling.",
+"The genuine joy that comes through in every single laugh.",
+"How you show up consistently, not just when it's convenient.",
+"Your curiosity about my thoughts and opinions.",
+"The way you turn ordinary coffee mornings into our little routine.",
+"How you treat love as something we build every single day.",
+"Your gentle honesty when I need a reality check.",
+"The way you send me photos of your sky or your day just to include me.",
+"How you make me feel proud of who I am when I'm with you.",
+"Your playfulness that keeps life from getting too serious.",
+"The way you look out for stray animals and little things.",
+"How you never let me feel like I have to carry everything alone.",
+"Your sweet, sleepy voice right before we fall asleep.",
+"The way you make memories out of nothing at all.",
+"How you always back up your words with actions.",
+"Your appreciation for good music, good company, and good laughs.",
+"The way you reassure me whenever my insecurities creep in.",
+"How you stay curious about learning new things about me.",
+"Your fairness and kindness even when you're frustrated.",
+"The way you get playfully shy when I compliment you.",
+"How you make even tough conversations feel safe and productive.",
+"Your love for sharing funny videos just to hear me laugh.",
+"The way you keep me grounded when my head is in the clouds.",
+"How you turn my fears into things we laugh about later.",
+"Your thoughtful gestures that prove you're always paying attention.",
+"The way you feel like the easiest 'yes' I've ever said.",
+"How you never make me feel guilty for needing rest.",
+"Your warmth that makes winter feel a little less cold.",
+"The way you keep me company on my walks or commutes.",
+"How you inspire me to dream about a future together.",
+"Your humility and willingness to keep growing.",
+"The way you turn small victories into celebrations.",
+"How you always make room for me in your life and schedule.",
+"Your unmistakable laugh that I could pick out in any crowd.",
+"The way you respect the people I love.",
+"How you make me feel like I don't have to perform to be loved.",
+"Your ability to stay kind in a world that isn't always soft.",
+"The calmness I feel when you tell me you're genuinely at peace.",
+"How you always find a way to show up for the things that matter to me.",
+"Your effortless charm that you don't even try to turn on.",
+"The way you turn my bad habits into gentle jokes instead of lectures.",
+"How you listen with your whole heart.",
+"Your patience while we figure out life side by side.",
+"The way you make me feel safe to be soft.",
+"How you remember the little promises we made months ago.",
+"Your energy that instantly lifts my mood.",
+"The way you always check if I'm taking care of myself.",
+"How you make me feel like I'm right where I'm supposed to be.",
+"Your honesty about your mistakes and your commitment to doing better.",
+"The way you make me smile just by existing.",
+"How you treasure the screenshots, photos, and memories we've collected.",
+"Your steady heart when everything else feels uncertain.",
+"The way you laugh at our oldest inside jokes like they're brand new.",
+"How you appreciate the quiet, unglamorous parts of love.",
+"Your thoughtfulness in checking my schedule so we don't miss each other.",
+"The way you always give me the best advice when I'm stuck.",
+"How you make me feel completely accepted on my worst days.",
+"Your loyalty that makes me feel untouchable.",
+"The way you talk me through the end of my day until I drift off.",
+"How you turn ordinary afternoons into moments I'll always treasure.",
+"Your genuine heart that shines through in everything you do.",
+"The way you make me feel like we can handle anything together.",
+"How you never stop putting effort into us.",
+"Your sweet texts that make me smile at my phone like an idiot.",
+"The way you always know how to calm me down.",
+"How you make loving you feel like the easiest thing in the world.",
+"Your ability to find joy in simple routines.",
+"The way you always remind me to be proud of myself.",
+"How you bring peace to my mind and warmth to my heart.",
+"Your unwavering kindness toward everyone around you.",
+"The way you make every 'goodnight' feel like just a 'talk to you soon.'",
+"How you already feel like my favorite person to come home to.",
+"Your laughter that instantly fixes a rough day.",
+"The way you choose me, even on the messy days.",
+"How you make me believe in forever without even trying.",
+"Your heart of gold that I feel so lucky to know.",
+"The way you turn every ordinary year into the best year of my life.",
+"How deeply you love, completely and without holding back.",
+"The fact that out of everyone in the world, I get to love you.",
+"Simply because you are you—and I'd choose you in every lifetime."
+];
+let ri=0;
+const rcard=document.getElementById('rcard'),rnum=document.getElementById('rnum');
+function showReason(i){rcard.classList.add('sw');setTimeout(()=>{rcard.textContent=REASONS[i];rnum.textContent=i+1;rcard.classList.remove('sw')},180)}
+showReason(0);
+document.getElementById('rnext').onclick=()=>{ri=(ri+1)%REASONS.length;showReason(ri)};
+document.getElementById('rprev').onclick=()=>{ri=(ri-1+REASONS.length)%REASONS.length;showReason(ri)};
+
+const LITTLE=[
+{ic:'🎀',lbl:'Your smile',msg:"It's the first thing I look for in a room, and it still gets me every single time."},
+{ic:'💗',lbl:'Morning texts',msg:"Half-asleep and still thinking of me first thing — that's my favourite part of any day."},
+{ic:'🎗️',lbl:'Team Us',msg:"It's us against the world, and with you beside me, I've never once felt outnumbered."},
+{ic:'🩷',lbl:'Your laugh',msg:"Loud, unapologetic, completely you — I'd choose that sound over silence any day."},
+{ic:'🎀',lbl:'How you listen',msg:"You actually hear me, not just wait for your turn to talk. That's rarer than people think."},
+{ic:'🤍',lbl:'Just... you',msg:"You're so beautiful and so cute it distracts me mid-sentence — and that's before I even get to everything else about you."},
+{ic:'🌷',lbl:'Your patience',msg:"With me, on my slow days and messy ones. I notice it, even when I don't say it."},
+{ic:'🎗️',lbl:'Your stubbornness',msg:"It means you never give up — on goals, on fights worth having, or on us."},
+{ic:'💗',lbl:'Being mine',msg:"Not a maybe, not a someday — you're it for me, and I never get tired of knowing that."},
+{ic:'🎀',lbl:'Our future',msg:"Every plan we make for 2027 already feels like home before we've even lived it."}
+];
+const lgrid=document.getElementById('lgrid');
+lgrid.innerHTML=LITTLE.map((c,i)=>`
+<div class="flip" data-i="${i}"><div class="flip-in">
+  <div class="face front"><span class="sparkle">✨</span><div class="ic">${c.ic}</div><div class="lbl">${c.lbl}</div></div>
+  <div class="face back">${c.msg}</div>
+</div></div>`).join('');
+lgrid.querySelectorAll('.flip').forEach(f=>f.addEventListener('click',()=>f.classList.toggle('done')));
+
+const BUCKET=[
+"Finally meet in person for the first time",
+"Call at least once a week, no matter how busy we get",
+"Tell each other when we're sad — you're never alone, you have me",
+"Send each other a surprise letter in the mail",
+"Plan our first trip together, start to finish",
+"Have one proper no-excuses catch-up every week",
+"Watch the same movie at the same time, texting the whole way through",
+"Build a 'us against the world' playlist for the year",
+"Do something that scares us both, even from afar",
+"Learn each other's love language completely by December",
+"End 2027 in the same room, for real this time"
+];
+const blist=document.getElementById('blist');
+let bstate={};
+try{bstate=JSON.parse(localStorage.getItem('bucket2027')||'{}')}catch(e){bstate={}}
+function saveBucket(){try{localStorage.setItem('bucket2027',JSON.stringify(bstate))}catch(e){}}
+blist.innerHTML=BUCKET.map((t,i)=>`<div class="list-item ${bstate[i]?'on':''}" data-i="${i}"><div class="chk">${bstate[i]?'✓':''}</div><span class="txt">${t}</span></div>`).join('');
+blist.querySelectorAll('.list-item').forEach(el=>el.addEventListener('click',()=>{
+  const i=el.dataset.i;bstate[i]=!bstate[i];saveBucket();
+  el.classList.toggle('on');el.querySelector('.chk').textContent=bstate[i]?'✓':'';
+}));
+
+document.getElementById('lettercard').innerHTML=`
+<p>My Olivia,</p>
+<p>I wanted to build you something small to hold how big this feels. 2027 is ours — not a hope, not a maybe, ours. I'm not a maybe either. I'm the one, and I've known it for a while now.</p>
+<p>Every reason in here is true. Every little thing is something I actually notice about you, even on the days I don't say it out loud. You make ordinary time feel like something worth keeping track of.</p>
+<p>It's been us since December 3rd, 2023 — and we haven't even met in person yet. Somehow you still feel closer than people I see every day. That's how sure I am.</p>
+<p>So here's to 365 more days of us against the world — messy, soft, certain, ours, until the distance is just a story we tell.</p>
+<p class="sign">Forever yours, Darsh 💗</p>`;
+
+const box=document.getElementById('box'),reveal=document.getElementById('reveal');
+box.addEventListener('click',()=>{
+  if(box.classList.contains('opened'))return;
+  box.classList.add('opened');box.textContent='🎁✨';
+  for(let i=0;i<14;i++){
+    const c=document.createElement('span');c.className='confetti';c.textContent=['💗','🎀','✨','💖'][i%4];
+    c.style.left=(50+Math.random()*30-15)+'%';c.style.top='40%';c.style.setProperty('--dx',(Math.random()*160-80)+'px');
+    c.style.animationDelay=(Math.random()*.3)+'s';document.querySelector('.giftwrap').appendChild(c);
+    setTimeout(()=>c.remove(),2000);
+  }
+  setTimeout(()=>{
+    reveal.innerHTML=`<div class="big">I'm not a maybe, Olivia.<br>I'm the one.<br>And 2027? It's ours —<br>us against the world. 🎀💗</div>`;
+    reveal.classList.add('show');
+  },350);
+});
+
+const TABS=[['home','🏠','Home'],['reasons','💕','365'],['little','💌','Things'],['bucket','🗺️','2027'],['letter','✉️','Letter'],['gift','🎁','Gift']];
+const nav=document.getElementById('nav');
+nav.innerHTML=TABS.map((t,i)=>`<button data-s="${t[0]}" class="${i===0?'active':''}"><span class="i">${t[1]}</span>${t[2]}</button>`).join('');
+nav.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(b.dataset.s).classList.add('active');
+  nav.querySelectorAll('button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  window.scrollTo(0,0);
+}));
+
+const bgfx=document.getElementById('bgfx'),EMO=['💗','🎀','✨','💖','🩷'];
+for(let i=0;i<16;i++){
+  const s=document.createElement('span');s.className='fly';s.textContent=EMO[i%EMO.length];
+  s.style.left=Math.random()*100+'%';s.style.fontSize=(1+Math.random()*1.4)+'rem';
+  s.style.animationDuration=(10+Math.random()*12)+'s';s.style.animationDelay=(Math.random()*-14)+'s';
+  bgfx.appendChild(s);
+}
+</script>
+</body>
+</html>
